@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pro-БГУТ: Студент на час — Экологическая безопасность</title>
+
+    <link rel="preload" href="assets/bg-alarm.jpg" as="image">
+    <link rel="preload" href="assets/bg-green.jpg" as="image">
+    <link rel="preload" href="assets/bg-sort.jpg" as="image">
+    <link rel="preload" href="assets/bg-lab.jpg" as="image">
+    <link rel="preload" href="assets/bg-scheme.jpg" as="image">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #050b14;
+            color: #e0f7fc;
+            height: 100dvh;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100dvh;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.35s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 26px;
+        }
+
+        /* Минимальный HUD — только Эко-индекс */
+        .hud-bar {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: fit-content;
+            background: rgba(5, 15, 28, 0.84);
+            border: 1.5px solid rgba(0, 229, 255, 0.55);
+            border-radius: 12px;
+            padding: 8px 16px;
+            backdrop-filter: blur(6px);
+        }
+
+        .hud-pill {
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .hud-pill strong {
+            color: #69f0ae;
+        }
+
+        /* Неоновый круг Эко-индекса на 1 сек при переходе */
+        #eco-circle-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 160;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            background: rgba(5, 11, 20, 0.25);
+        }
+
+        .eco-circle {
+            width: 196px;
+            height: 196px;
+            border-radius: 50%;
+            background: rgba(5, 15, 28, 0.92);
+            border: 4px solid #ff1744;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 16px;
+            animation: ecoPop 1s ease forwards;
+        }
+
+        .eco-circle.low {
+            border-color: #ff1744;
+            box-shadow: 0 0 28px #ff1744, inset 0 0 22px rgba(255, 23, 68, 0.45);
+            color: #ff8a80;
+        }
+
+        .eco-circle.mid {
+            border-color: #ffd600;
+            box-shadow: 0 0 28px #ffd600, inset 0 0 22px rgba(255, 214, 0, 0.4);
+            color: #fff59d;
+        }
+
+        .eco-circle.high {
+            border-color: #00e676;
+            box-shadow: 0 0 28px #00e676, inset 0 0 22px rgba(0, 230, 118, 0.45);
+            color: #b9f6ca;
+        }
+
+        .eco-circle-label {
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .eco-circle-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        @keyframes ecoPop {
+            0%   { opacity: 0; transform: scale(0.78); }
+            18%  { opacity: 1; transform: scale(1.04); }
+            82%  { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.94); }
+        }
+
+        /* Спрайты и резервные эмодзи */
+        .sprite-img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 4px;
+            pointer-events: none;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+        }
+
+        .active-item-banner .sprite-img {
+            width: 56px;
+            height: 56px;
+            margin: 0;
+        }
+
+        .scanner-card .sprite-img {
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 8px;
+        }
+
+        .equip-card .sprite-img {
+            width: 58px;
+            height: 58px;
+        }
+
+        .sprite-emoji {
+            font-size: 1.65rem;
+            display: block;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .scanner-card .sprite-emoji {
+            font-size: 2.6rem;
+        }
+
+        /* Поворот экрана на телефоне */
+        #orientation-warning {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 11, 20, 0.96);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .rotate-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            animation: rotatePhone 2s infinite ease-in-out;
+        }
+
+        @keyframes rotatePhone {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Тост-подсказка */
+        #toast-banner {
+            position: fixed;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: none;
+            max-width: 92vw;
+            text-align: center;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        #toast-banner.error {
+            background: rgba(120, 10, 25, 0.95);
+            border: 1.5px solid #ff5252;
+            color: #ffebee;
+        }
+
+        #toast-banner.info {
+            background: rgba(8, 38, 56, 0.95);
+            border: 1.5px solid #00e5ff;
+            color: #e0f7fc;
+        }
+
+        /* Диалог */
+        .dialogue-box {
+            background: rgba(5, 11, 20, 0.9);
+            border: 2px solid #00e5ff;
+            border-radius: 12px;
+            padding: 20px 28px;
+            max-width: 920px;
+            width: 100%;
+            margin: 0 auto 8px auto;
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.35);
+            position: relative;
+            z-index: 15;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+        }
+
+        .dialogue-tag {
+            display: inline-block;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffb300;
+            background: rgba(255, 179, 0, 0.14);
+            border: 1px solid rgba(255, 179, 0, 0.45);
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .dialogue-text {
+            font-size: 1.08rem;
+            line-height: 1.52;
+            margin-bottom: 14px;
+            color: #e0f7fc;
+            min-height: 54px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00838f, #00acc1);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 7px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(0, 172, 193, 0.4);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #00acc1, #26c6da);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 188, 212, 0.16);
+            border: 1px solid #00e5ff;
+            color: #b2ebf2;
+            box-shadow: none;
+        }
+
+        /* Панели мини-игр */
+        .game-panel {
+            position: relative;
+            z-index: 30;
+            margin: auto;
+            background: rgba(9, 24, 40, 0.92);
+            border: 2px solid #00e5ff;
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: none;
+            box-shadow: 0 0 38px rgba(0, 229, 255, 0.32);
+            width: 980px;
+            max-width: 96vw;
+            max-height: calc(100dvh - 110px);
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .panel-header h3 {
+            color: #00e5ff;
+            font-size: 1.15rem;
+        }
+
+        .panel-header p {
+            color: #cfeef5;
+            font-size: 0.86rem;
+        }
+
+        /* Мини-игра 1 */
+        .active-item-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(0, 29, 48, 0.85);
+            border: 1.5px solid rgba(0, 229, 255, 0.55);
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 12px;
+        }
+
+        .waste-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .containers-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 9px;
+            margin-bottom: 14px;
+        }
+
+        .container-slot {
+            background: rgba(12, 34, 56, 0.9);
+            border: 2px solid rgba(0, 229, 255, 0.55);
+            border-radius: 11px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .container-slot:hover {
+            transform: translateY(-2px);
+            border-color: #ffd54f;
+        }
+
+        .container-slot .c-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #e0f7fc;
+        }
+
+        .container-slot .c-count {
+            font-size: 0.74rem;
+            color: #80deea;
+            margin-top: 3px;
+        }
+
+        .lines-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+
+        .line-card {
+            background: rgba(7, 22, 36, 0.88);
+            border: 1.5px dashed rgba(105, 240, 174, 0.5);
+            border-radius: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .line-card.ready {
+            border-style: solid;
+            border-color: #ffd54f;
+            background: rgba(255, 213, 79, 0.14);
+        }
+
+        .line-card.done {
+            border-style: solid;
+            border-color: #00e676;
+            background: rgba(0, 230, 118, 0.18);
+        }
+
+        .line-card .l-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #69f0ae;
+        }
+
+        .line-card .l-sub {
+            font-size: 0.72rem;
+            color: #b2ebf2;
+            margin-top: 2px;
+        }
+
+        /* Мини-игра 2 */
+        .scanner-card {
+            background: rgba(5, 20, 34, 0.9);
+            border: 2px solid #00e5ff;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .scanner-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .scanner-risk {
+            margin-top: 6px;
+            font-size: 0.84rem;
+            color: #ffd54f;
+        }
+
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .class-btn {
+            border-radius: 12px;
+            padding: 14px 10px;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid transparent;
+            color: #fff;
+            transition: transform 0.15s ease;
+        }
+
+        .class-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .class-1 { background: rgba(211, 47, 47, 0.35); border-color: #ff5252; }
+        .class-2 { background: rgba(230, 81, 0, 0.35); border-color: #ff9100; }
+        .class-3 { background: rgba(249, 168, 37, 0.28); border-color: #ffd54f; }
+        .class-4 { background: rgba(46, 125, 50, 0.32); border-color: #69f0ae; }
+
+        .class-btn strong {
+            display: block;
+            font-size: 1.15rem;
+            margin-bottom: 3px;
+        }
+
+        .class-btn span {
+            font-size: 0.78rem;
+            color: #e0f7fc;
+        }
+
+        /* Мини-игра 3 */
+        .equip-tray {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .equip-card {
+            background: rgba(14, 38, 60, 0.92);
+            border: 1.5px solid #4dd0e1;
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .equip-card.selected {
+            border-color: #ffd54f;
+            box-shadow: 0 0 12px rgba(255, 213, 79, 0.65);
+        }
+
+        .equip-card.used {
+            opacity: 0.38;
+            pointer-events: none;
+        }
+
+        .zones-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .zone-box {
+            background: rgba(7, 23, 38, 0.9);
+            border: 2px dashed rgba(0, 229, 255, 0.6);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .zone-box.done {
+            border-style: solid;
+            border-color: #00e676;
+            background: rgba(0, 230, 118, 0.16);
+        }
+
+        .zone-title {
+            font-weight: 800;
+            color: #00e5ff;
+            margin-bottom: 4px;
+            font-size: 0.94rem;
+        }
+
+        .zone-hint {
+            font-size: 0.78rem;
+            color: #cfeef5;
+            margin-bottom: 6px;
+        }
+
+        .zone-installed {
+            font-size: 0.82rem;
+            color: #ffd54f;
+            font-weight: 700;
+        }
+
+        /* Финал */
+        #victory-panel {
+            width: 800px;
+        }
+
+        .specialty-banner {
+            margin: 10px 0 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(0, 229, 255, 0.14);
+            border: 1.5px solid #00e5ff;
+            color: #e0f7fc;
+            font-size: 0.96rem;
+            font-weight: 700;
+        }
+
+        .competence-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin: 12px 0 16px;
+        }
+
+        .competence-list li {
+            background: rgba(0, 188, 212, 0.14);
+            border-left: 4px solid #00e5ff;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92rem;
+        }
+
+        /* Адаптив для телефонов в горизонтальном режиме */
+        @media (max-height: 500px) {
+            body {
+                overflow-y: auto;
+                height: auto;
+                min-height: 100dvh;
+            }
+            #game-container {
+                min-height: 100dvh;
+                height: auto;
+                padding: 6px 10px;
+                gap: 6px;
+            }
+            .hud-bar {
+                padding: 4px 10px;
+                font-size: 0.72rem;
+            }
+            .eco-circle {
+                width: 140px;
+                height: 140px;
+            }
+            .eco-circle-value {
+                font-size: 1.65rem;
+            }
+            .dialogue-box {
+                padding: 8px 14px;
+            }
+            .dialogue-text {
+                font-size: 0.8rem;
+                line-height: 1.25;
+                min-height: 28px;
+                margin-bottom: 6px;
+            }
+            .btn {
+                padding: 5px 14px;
+                font-size: 0.78rem;
+            }
+            .game-panel {
+                padding: 10px 12px;
+                max-height: calc(100dvh - 76px);
+            }
+            .sprite-img {
+                width: 34px;
+                height: 34px;
+            }
+            .scanner-card .sprite-img {
+                width: 56px;
+                height: 56px;
+            }
+            .equip-card .sprite-img {
+                width: 36px;
+                height: 36px;
+            }
+            .containers-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+            }
+            .lines-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+            .classes-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            .equip-tray {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="orientation-warning">
+        <div class="rotate-icon">📱🔄</div>
+        <h2 style="color: #00e5ff; margin-bottom: 10px;">Расположите экран горизонтально</h2>
+        <p style="color: #b2ebf2; max-width: 420px;">
+            Для прохождения квеста поверните телефон горизонтально — так цех, контейнеры и схема поместятся целиком.
+        </p>
+    </div>
+
+    <div id="eco-circle-overlay">
+        <div class="eco-circle low" id="eco-circle">
+            <div class="eco-circle-label">Эко-индекс</div>
+            <div class="eco-circle-value" id="eco-circle-value">35%</div>
+        </div>
+    </div>
+
+    <div id="game-container" style="background-image: url('assets/bg-alarm.jpg');">
+
+        <div class="hud-bar">
+            <span class="hud-pill">Эко-индекс: <strong id="hud-eco">35%</strong></span>
+        </div>
+
+        <div id="toast-banner"></div>
+
+        <!-- Мини-игра 1 -->
+        <div id="sort-minigame" class="game-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Конвейерный реверс (сортировка и цеха)</h3>
+                    <p>Отправьте отходы в контейнер и запустите линию переработки.</p>
+                </div>
+                <div>
+                    <span style="margin-right: 10px;">Осталось: <strong id="sort-left">0</strong></span>
+                    <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="initSortGame()">Сброс</button>
+                </div>
+            </div>
+
+            <div class="active-item-banner">
+                <div class="waste-chip">
+                    <span id="sort-visual"></span>
+                    <span id="sort-name">Загрузка...</span>
+                </div>
+            </div>
+
+            <div class="containers-grid" id="containers-grid"></div>
+            <div class="lines-grid" id="lines-grid"></div>
+        </div>
+
+        <!-- Мини-игра 2 -->
+        <div id="hazard-minigame" class="game-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Карантинный сканер (классы опасности I–IV)</h3>
+                    <p>Распределите отходы по классам опасности. На ПК можно использовать клавиши 1–4.</p>
+                </div>
+                <div>
+                    <span>Проверено: <strong id="hazard-progress">0 / 11</strong></span>
+                </div>
+            </div>
+
+            <div class="scanner-card">
+                <div id="hazard-visual"></div>
+                <div class="scanner-name" id="hazard-name">—</div>
+                <div class="scanner-risk" id="hazard-risk">Выберите класс опасности</div>
+            </div>
+
+            <div class="classes-grid">
+                <button type="button" class="class-btn class-1" onclick="assignHazardClass(1)">
+                    <strong>I класс</strong>
+                    <span>Чрезвычайно опасные</span>
+                </button>
+                <button type="button" class="class-btn class-2" onclick="assignHazardClass(2)">
+                    <strong>II класс</strong>
+                    <span>Высокоопасные</span>
+                </button>
+                <button type="button" class="class-btn class-3" onclick="assignHazardClass(3)">
+                    <strong>III класс</strong>
+                    <span>Умеренно опасные</span>
+                </button>
+                <button type="button" class="class-btn class-4" onclick="assignHazardClass(4)">
+                    <strong>IV класс</strong>
+                    <span>Малоопасные</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мини-игра 3 -->
+        <div id="shield-minigame" class="game-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Щит периметра (очистка воздуха, воды и почвы)</h3>
+                    <p>Выберите оборудование и установите в нужную зону. Для сточных вод важен порядок: песколовка → отстойник → биофильтр.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="initShieldGame()">Сброс</button>
+            </div>
+
+            <div class="equip-tray" id="equip-tray"></div>
+            <div class="zones-grid" id="zones-grid"></div>
+        </div>
+
+        <!-- Финал -->
+        <div id="victory-panel" class="game-panel">
+            <span class="dialogue-tag" style="color:#69f0ae;border-color:#00e676;background:rgba(0,230,118,0.16);">Контуры восстановлены</span>
+            <h2 style="color:#00e5ff; margin: 6px 0;">Авария на предприятии локализована!</h2>
+            <div class="specialty-banner">Специальность: Экологическая безопасность</div>
+            <p style="color:#cfeef5; font-size:0.95rem;">
+                Фракции разделены и направлены на переработку, опасные отходы изолированы по классам I–IV, а узлы очистки воздуха, стоков и территории запущены.
+            </p>
+            <ul class="competence-list">
+                <li><strong>Вторичные ресурсы и цеха:</strong> сортировка фракций предотвращает смешение потоков и запускает выпуск продукции.</li>
+                <li><strong>Классификация опасности:</strong> корректный учёт отходов I–IV классов снижает риски для персонала и среды.</li>
+                <li><strong>Инженерная защита:</strong> сочетание циклона, каскада очистки стоков, контейнерной площадки и озеленения стабилизирует эко-фон.</li>
+            </ul>
+            <p style="color:#00ffcc; font-size:0.85rem; text-align:center; margin-bottom:8px;">
+                📱 Перед переходом к следующему этапу при необходимости поверните телефон вертикально.
+            </p>
+            <a href="https://nvhol.github.io/Pro-BGUT/testdrive.html" class="btn" style="width:100%;">ПЕРЕЙТИ НА ШАГ 3</a>
+        </div>
+
+        <!-- Диалог -->
+        <div class="dialogue-box" id="dialogue-box" onclick="handleDialogueClick()" style="display:none;">
+            <div class="dialogue-tag" id="dialogue-tag">Аварийная тревога</div>
+            <div class="dialogue-text" id="dialogue-text"></div>
+            <button type="button" class="btn" id="next-btn" onclick="event.stopPropagation(); nextStage();" style="display:none;">ПРОДОЛЖИТЬ</button>
+        </div>
+
+    </div>
+
+    <script>
+        function spriteHtml(src, fallbackEmoji) {
+            return `<img class="sprite-img" src="${src}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${fallbackEmoji}',className:'sprite-emoji'}))">`;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function checkOrientation() {
+            const warning = document.getElementById('orientation-warning');
+            warning.style.display = (window.innerWidth < 900 && window.innerHeight > window.innerWidth) ? 'flex' : 'none';
+        }
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('DOMContentLoaded', checkOrientation);
+
+        const state = {
+            stage: 1,
+            eco: 35,
+            transitioning: false
+        };
+
+        const container = document.getElementById('game-container');
+        const dialogueBox = document.getElementById('dialogue-box');
+        const dialogueTag = document.getElementById('dialogue-tag');
+        const dialogueText = document.getElementById('dialogue-text');
+        const nextBtn = document.getElementById('next-btn');
+        const toastBanner = document.getElementById('toast-banner');
+        const ecoOverlay = document.getElementById('eco-circle-overlay');
+        const ecoCircle = document.getElementById('eco-circle');
+        const ecoCircleValue = document.getElementById('eco-circle-value');
+
+        let toastTimer = null;
+        let typingTimer = null;
+        let stageTimer = null;
+        let transitionTimer = null;
+        let isTyping = false;
+        let fullText = '';
+
+        function updateHud() {
+            state.eco = Math.max(0, Math.min(100, state.eco));
+            document.getElementById('hud-eco').textContent = `${state.eco}%`;
+        }
+
+        function getEcoTier(val) {
+            if (val < 50) return 'low';
+            if (val < 75) return 'mid';
+            return 'high';
+        }
+
+        function showEcoCircle(callback) {
+            state.transitioning = true;
+            const tier = getEcoTier(state.eco);
+            ecoCircle.className = `eco-circle ${tier}`;
+            ecoCircleValue.textContent = `${state.eco}%`;
+
+            ecoOverlay.style.display = 'none';
+            void ecoCircle.offsetWidth;
+            ecoOverlay.style.display = 'flex';
+
+            clearTimeout(transitionTimer);
+            transitionTimer = setTimeout(() => {
+                ecoOverlay.style.display = 'none';
+                state.transitioning = false;
+                if (callback) callback();
+            }, 1000);
+        }
+
+        function showToast(msg, type = 'info') {
+            toastBanner.textContent = msg;
+            toastBanner.className = type;
+            toastBanner.style.display = 'block';
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastBanner.style.display = 'none'; }, 2300);
+        }
+
+        function reward(ecoDelta = 4) {
+            state.eco += ecoDelta;
+            updateHud();
+        }
+
+        function penalty(msg, ecoDelta = -5) {
+            state.eco += ecoDelta;
+            updateHud();
+            showToast(msg, 'error');
+        }
+
+        const stages = {
+            1: {
+                bg: 'assets/bg-alarm.jpg',
+                tag: 'Авария на линии',
+                text: 'Из-за ошибки оператора на предприятии по переработке отходов все фракции попали в общий контейнер. Нарушены технологические процессы, вредные вещества пошли в воздух и сточные воды. Заступите на смену инженера-эколога!',
+                panel: null
+            },
+            2: {
+                bg: 'assets/bg-sort.jpg',
+                tag: 'Сортировка и цеха',
+                text: 'Сначала разделите смешанный поток по 6 контейнерам и направьте сырьё на линии выпуска готовой продукции.',
+                panel: 'sort-minigame',
+                init: initSortGame
+            },
+            3: {
+                bg: 'assets/bg-lab.jpg',
+                tag: 'Классы опасности',
+                text: 'Поток разделён. Теперь проверьте специальные и проблемные отходы и распределите их по классам опасности I–IV.',
+                panel: 'hazard-minigame',
+                init: initHazardGame
+            },
+            4: {
+                bg: 'assets/bg-scheme.jpg',
+                tag: 'Щит периметра',
+                text: 'Последний рубеж: установите оборудование очистки на выбросы, выпуск сточных вод, территорию и периметр предприятия.',
+                panel: 'shield-minigame',
+                init: initShieldGame
+            },
+            5: {
+                bg: 'assets/bg-green.jpg',
+                tag: 'Итог смены',
+                text: '',
+                panel: 'victory-panel'
+            }
+        };
+
+        function hideAllPanels() {
+            ['sort-minigame', 'hazard-minigame', 'shield-minigame', 'victory-panel'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            dialogueBox.style.display = 'none';
+        }
+
+        function typeWriter(text) {
+            fullText = text;
+            dialogueText.textContent = '';
+            nextBtn.style.display = 'none';
+            isTyping = true;
+            let i = 0;
+            clearInterval(typingTimer);
+            typingTimer = setInterval(() => {
+                if (i < text.length) {
+                    dialogueText.textContent += text.charAt(i++);
+                } else {
+                    clearInterval(typingTimer);
+                    isTyping = false;
+                    nextBtn.style.display = 'inline-block';
+                }
+            }, 18);
+        }
+
+        function handleDialogueClick() {
+            if (isTyping) {
+                clearInterval(typingTimer);
+                dialogueText.textContent = fullText;
+                isTyping = false;
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        function renderStage() {
+            clearTimeout(stageTimer);
+            clearInterval(typingTimer);
+            isTyping = false;
+
+            const st = stages[state.stage];
+            container.style.backgroundImage = `url('${st.bg}')`;
+            hideAllPanels();
+
+            stageTimer = setTimeout(() => {
+                if (st.panel === 'victory-panel') {
+                    document.getElementById('victory-panel').style.display = 'block';
+                    return;
+                }
+                if (st.panel) {
+                    if (st.init) st.init();
+                    document.getElementById(st.panel).style.display = 'block';
+                } else {
+                    dialogueBox.style.display = 'block';
+                    dialogueTag.textContent = st.tag;
+                    typeWriter(st.text);
+                }
+            }, 1000);
+        }
+
+        function nextStage() {
+            if (state.transitioning || !stages[state.stage + 1]) return;
+            showEcoCircle(() => {
+                state.stage++;
+                renderStage();
+            });
+        }
+
+        /* --- МИНИ-ИГРА 1 --- */
+        const containersMeta = [
+            { id: 'glass',   name: 'Стекло',     icon: '🍾', img: 'assets/bin-glass.png' },
+            { id: 'plastic', name: 'Пластмасса', icon: '🧴', img: 'assets/bin-plastic.png' },
+            { id: 'paper',   name: 'Бумага',     icon: '📄', img: 'assets/bin-paper.png' },
+            { id: 'wood',    name: 'Древесина',  icon: '🪵', img: 'assets/bin-wood.png' },
+            { id: 'metal',   name: 'Металлолом', icon: '🔩', img: 'assets/bin-metal.png' },
+            { id: 'tire',    name: 'Покрышки',   icon: '🛞', img: 'assets/bin-tire.png' }
+        ];
+
+        const linesMeta = [
+            { id: 'glass',        title: 'Стеклянные бутылки',        cat: 'glass' },
+            { id: 'plastic',      title: 'Пластиковая посуда',        cat: 'plastic' },
+            { id: 'paper_box',    title: 'Картонные коробки',         cat: 'paper' },
+            { id: 'paper_office', title: 'Канцелярия',                cat: 'paper' },
+            { id: 'wood',         title: 'Древесный наполнитель',     cat: 'wood' },
+            { id: 'metal',        title: 'Металлические уголки',      cat: 'metal' },
+            { id: 'tire',         title: 'Резиновое покрытие (плиты)', cat: 'tire' }
+        ];
+
+        const sortSourceItems = [
+            { name: 'Битая бутылка', cat: 'glass', icon: '🍾', img: 'assets/waste-bottle-broken.png' },
+            { name: 'Стеклянная банка', cat: 'glass', icon: '🫙', img: 'assets/waste-jar.png' },
+            { name: 'Смятая бутылка', cat: 'plastic', icon: '🧴', img: 'assets/waste-pet.png' },
+            { name: 'Пластиковая канистра', cat: 'plastic', icon: '🛢️', img: 'assets/waste-canister.png' },
+            { name: 'Стопка газет', cat: 'paper', icon: '📰', img: 'assets/waste-newspaper.png' },
+            { name: 'Мятый картон', cat: 'paper', icon: '📦', img: 'assets/waste-cardboard.png' },
+            { name: 'Обрезки досок', cat: 'wood', icon: '🪵', img: 'assets/waste-wood-scraps.png' },
+            { name: 'Гнутая труба', cat: 'metal', icon: '🔩', img: 'assets/waste-pipe.png' },
+            { name: 'Автомобильная шина', cat: 'tire', icon: '🛞', img: 'assets/waste-tire.png' }
+        ];
+
+        let sortQueue = [];
+        let containerCounts = {};
+        let launchedLines = new Set();
+
+        function initSortGame() {
+            containerCounts = { glass: 0, plastic: 0, paper: 0, wood: 0, metal: 0, tire: 0 };
+            launchedLines.clear();
+            sortQueue = shuffleArray(sortSourceItems);
+            renderSortGame();
+        }
+
+        function renderSortGame() {
+            const current = sortQueue[0];
+            document.getElementById('sort-left').textContent = sortQueue.length;
+            document.getElementById('sort-visual').innerHTML = current ? spriteHtml(current.img, current.icon) : '<span class="sprite-emoji">✅</span>';
+            document.getElementById('sort-name').textContent = current ? current.name : 'Все фракции распределены';
+
+            const cGrid = document.getElementById('containers-grid');
+            cGrid.innerHTML = '';
+            containersMeta.forEach(c => {
+                const slot = document.createElement('div');
+                slot.className = 'container-slot';
+                slot.innerHTML = `${spriteHtml(c.img, c.icon)}<div class="c-name">${c.name}</div><div class="c-count">В бункере: ${containerCounts[c.id]}</div>`;
+                slot.onclick = () => sendToContainer(c.id);
+                cGrid.appendChild(slot);
+            });
+
+            const lGrid = document.getElementById('lines-grid');
+            lGrid.innerHTML = '';
+            linesMeta.forEach(line => {
+                const done = launchedLines.has(line.id);
+                const ready = !done && containerCounts[line.cat] > 0;
+                const card = document.createElement('div');
+                card.className = 'line-card' + (done ? ' done' : ready ? ' ready' : '');
+                card.innerHTML = `<div class="l-title">${line.title} ${done ? '✓' : ''}</div><div class="l-sub">${done ? 'Линия запущена' : ready ? 'Нажмите для пуска' : 'Ждёт сырьё'}</div>`;
+                card.onclick = () => launchLine(line);
+                lGrid.appendChild(card);
+            });
+
+            if (sortQueue.length === 0 && launchedLines.size === linesMeta.length && !state.transitioning) {
+                state.transitioning = true;
+                setTimeout(() => {
+                    showEcoCircle(() => {
+                        state.stage = 3;
+                        renderStage();
+                    });
+                }, 450);
+            }
+        }
+
+        function sendToContainer(catId) {
+            const current = sortQueue[0];
+            if (!current) return;
+            if (current.cat !== catId) {
+                penalty('Неверный контейнер для этой фракции!');
+                return;
+            }
+            sortQueue.shift();
+            containerCounts[catId]++;
+            reward(2);
+            renderSortGame();
+        }
+
+        function launchLine(line) {
+            if (launchedLines.has(line.id)) return;
+            if (containerCounts[line.cat] <= 0) {
+                showToast('В контейнере пока нет сырья для этой линии.', 'info');
+                return;
+            }
+            containerCounts[line.cat]--;
+            launchedLines.add(line.id);
+            reward(3);
+            renderSortGame();
+        }
+
+        /* --- МИНИ-ИГРА 2 --- */
+        const hazardSourceItems = [
+            { name: 'Люминесцентные лампы', cls: 1, icon: '💡', img: 'assets/haz-lamp.png', risk: 'Содержат пары ртути' },
+            { name: 'Трансформаторы', cls: 1, icon: '🔌', img: 'assets/haz-transformer.png', risk: 'Высокий риск утечки опасных масел' },
+            { name: 'Ртутный градусник', cls: 1, icon: '🌡️', img: 'assets/haz-thermometer.png', risk: 'Токсичная ртутная фракция' },
+            { name: 'Батарейки', cls: 2, icon: '🔋', img: 'assets/haz-batteries.png', risk: 'Тяжёлые металлы и электролит' },
+            { name: 'Аккумуляторы свинцовые', cls: 2, icon: '🪫', img: 'assets/haz-battery-lead.png', risk: 'Свинец и кислота' },
+            { name: 'Автомобильные масла', cls: 3, icon: '🛢️', img: 'assets/haz-oil.png', risk: 'Нефтепродукты' },
+            { name: 'Отходы стеклопластика', cls: 3, icon: '🧱', img: 'assets/haz-fiberglass.png', risk: 'Волокнистые композиты' },
+            { name: 'Шифер', cls: 3, icon: '🪨', img: 'assets/haz-slate.png', risk: 'Строительный композит' },
+            { name: 'Строительный мусор', cls: 4, icon: '🏚️', img: 'assets/haz-rubble.png', risk: 'Инертные обломки' },
+            { name: 'Опилки', cls: 4, icon: '🪚', img: 'assets/haz-sawdust.png', risk: 'Древесный остаток' },
+            { name: 'Бумажные мешки из-под цемента', cls: 4, icon: '🛍️', img: 'assets/haz-cement-bag.png', risk: 'Упаковочная фракция с пылью' }
+        ];
+
+        let hazardItems = [];
+        let hazardIndex = 0;
+
+        function initHazardGame() {
+            hazardItems = shuffleArray(hazardSourceItems);
+            hazardIndex = 0;
+            renderHazardGame();
+        }
+
+        function renderHazardGame() {
+            document.getElementById('hazard-progress').textContent = `${hazardIndex} / ${hazardItems.length}`;
+            const item = hazardItems[hazardIndex];
+            if (!item) {
+                if (!state.transitioning) {
+                    state.transitioning = true;
+                    setTimeout(() => {
+                        showEcoCircle(() => {
+                            state.stage = 4;
+                            renderStage();
+                        });
+                    }, 450);
+                }
+                return;
+            }
+            document.getElementById('hazard-visual').innerHTML = spriteHtml(item.img, item.icon);
+            document.getElementById('hazard-name').textContent = item.name;
+            document.getElementById('hazard-risk').textContent = item.risk;
+        }
+
+        function assignHazardClass(cls) {
+            const item = hazardItems[hazardIndex];
+            if (!item) return;
+            if (item.cls === cls) {
+                hazardIndex++;
+                reward(3);
+                renderHazardGame();
+            } else {
+                penalty(`Ошибка: «${item.name}» относится к ${item.cls} классу опасности.`);
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('hazard-minigame').style.display === 'block') {
+                if (['1', '2', '3', '4'].includes(e.key)) {
+                    assignHazardClass(Number(e.key));
+                }
+            }
+        });
+
+        /* --- МИНИ-ИГРА 3 --- */
+        const equipSourceList = [
+            { id: 'cyclone',   name: 'Циклон',                    icon: '🌪️', img: 'assets/eq-cyclone.png',   zone: 'air' },
+            { id: 'sandtrap',  name: 'Песколовка',                icon: '🏖️', img: 'assets/eq-sandtrap.png',  zone: 'water', step: 0 },
+            { id: 'settler',   name: 'Отстойник',                 icon: '🛢️', img: 'assets/eq-settler.png',   zone: 'water', step: 1 },
+            { id: 'biofilter', name: 'Биофильтр',                 icon: '🌿', img: 'assets/eq-biofilter.png', zone: 'water', step: 2 },
+            { id: 'yard',      name: 'Площадка с контейнерами', icon: '🗂️', img: 'assets/eq-yard.png',      zone: 'yard' },
+            { id: 'trees',     name: 'Озеленение (деревья)',      icon: '🌳', img: 'assets/eq-trees.png',     zone: 'perimeter' }
+        ];
+
+        const zonesSourceList = [
+            { id: 'air',       title: 'Труба выбросов в воздух',       hint: 'Очистка выбросов от пыли (циклон)' },
+            { id: 'water',     title: 'Труба выпуска сточных вод',      hint: 'Порядок: песколовка → отстойник → биофильтр' },
+            { id: 'yard',      title: 'Территория предприятия',         hint: 'Организованное хранение фракций' },
+            { id: 'perimeter', title: 'Территория вокруг предприятия',  hint: 'Санитарно-защитное озеленение' }
+        ];
+
+        let equipList = [];
+        let zonesList = [];
+        let selectedEquipId = null;
+        let usedEquipIds = new Set();
+        let waterChain = [];
+
+        function initShieldGame() {
+            equipList = shuffleArray(equipSourceList);
+            zonesList = shuffleArray(zonesSourceList);
+            selectedEquipId = null;
+            usedEquipIds.clear();
+            waterChain = [];
+            renderShieldGame();
+        }
+
+        function renderShieldGame() {
+            const tray = document.getElementById('equip-tray');
+            tray.innerHTML = '';
+            equipList.forEach(eq => {
+                const card = document.createElement('div');
+                card.className = 'equip-card' +
+                    (usedEquipIds.has(eq.id) ? ' used' : '') +
+                    (selectedEquipId === eq.id ? ' selected' : '');
+                card.innerHTML = `${spriteHtml(eq.img, eq.icon)}<span>${eq.name}</span>`;
+                card.onclick = () => {
+                    selectedEquipId = selectedEquipId === eq.id ? null : eq.id;
+                    renderShieldGame();
+                };
+                tray.appendChild(card);
+            });
+
+            const zGrid = document.getElementById('zones-grid');
+            zGrid.innerHTML = '';
+            zonesList.forEach(z => {
+                let statusText = 'Не установлено';
+                let done = false;
+
+                if (z.id === 'air' && usedEquipIds.has('cyclone')) {
+                    statusText = 'Установлено: Циклон ✓';
+                    done = true;
+                } else if (z.id === 'yard' && usedEquipIds.has('yard')) {
+                    statusText = 'Установлено: Площадка с контейнерами ✓';
+                    done = true;
+                } else if (z.id === 'perimeter' && usedEquipIds.has('trees')) {
+                    statusText = 'Установлено: Озеленение ✓';
+                    done = true;
+                } else if (z.id === 'water') {
+                    done = waterChain.length === 3;
+                    statusText = waterChain.length ? `Каскад: ${waterChain.join(' → ')}${done ? ' ✓' : ''}` : 'Ожидает каскад очистки';
+                }
+
+                const box = document.createElement('div');
+                box.className = 'zone-box' + (done ? ' done' : '');
+                box.innerHTML = `<div class="zone-title">${z.title}</div><div class="zone-hint">${z.hint}</div><div class="zone-installed">${statusText}</div>`;
+                box.onclick = () => installEquip(z.id);
+                zGrid.appendChild(box);
+            });
+
+            const airClean = usedEquipIds.has('cyclone');
+            const waterClean = waterChain.length === 3;
+            const soilClean = usedEquipIds.has('yard') && usedEquipIds.has('trees');
+
+            if (airClean && waterClean && soilClean && !state.transitioning) {
+                state.transitioning = true;
+                state.eco = 100;
+                updateHud();
+                setTimeout(() => {
+                    showEcoCircle(() => {
+                        state.stage = 5;
+                        renderStage();
+                    });
+                }, 550);
+            }
+        }
+
+        function installEquip(zoneId) {
+            if (!selectedEquipId) {
+                showToast('Сначала выберите оборудование сверху.', 'info');
+                return;
+            }
+            const eq = equipList.find(x => x.id === selectedEquipId);
+            if (eq.zone !== zoneId) {
+                penalty('Это оборудование не подходит для выбранной зоны.');
+                return;
+            }
+            if (zoneId === 'water') {
+                if (eq.step !== waterChain.length) {
+                    penalty('Нарушен порядок очистки сточных вод! Проверьте подсказку.');
+                    return;
+                }
+                waterChain.push(eq.name);
+            }
+            usedEquipIds.add(eq.id);
+            selectedEquipId = null;
+            reward(6);
+            renderShieldGame();
+        }
+
+        updateHud();
+        renderStage();
+    </script>
+</body>
+</html>
