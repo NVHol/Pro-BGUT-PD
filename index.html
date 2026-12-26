@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Pro-БГУТ: Студент на час — Экологическая безопасность</title>
+    <title>Pro-БГУТ: Студент на час — ПД</title>
 
     <link rel="preload" href="assets/bg-alarm.jpg" as="image">
     <link rel="preload" href="assets/bg-green.jpg" as="image">
@@ -92,8 +92,8 @@
         .eco-circle {
             width: min(196px, 44vw);
             height: min(196px, 44vw);
-            min-width: 132px;
-            min-height: 132px;
+            min-width: 124px;
+            min-height: 124px;
             border-radius: 50%;
             background: rgba(5, 15, 28, 0.92);
             border: 4px solid #ff1744;
@@ -604,88 +604,229 @@
             font-size: 0.92rem;
         }
 
-        /* Планшеты и промежуточные ландшафтные экраны */
-        @media (max-width: 900px) and (orientation: landscape) {
-            .containers-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 7px;
-            }
-            .lines-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 7px;
-            }
-            .classes-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 8px;
-            }
-            .equip-tray {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 7px;
-            }
+        .rotate-hint {
+            color: #00ffcc;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 8px;
         }
 
-        /* Адаптив для телефонов в горизонтальном режиме */
-        @media (max-height: 500px) {
+        /* Компактный ландшафт на смартфонах (Android/iOS) */
+        @media (max-width: 960px) and (orientation: landscape), (max-height: 540px) {
             html, body {
-                overflow-y: auto;
-                height: auto;
-                min-height: 100dvh;
+                overflow: hidden;
+                height: 100dvh;
             }
             #game-container {
-                min-height: 100dvh;
-                height: auto;
+                height: 100dvh;
                 padding:
-                    calc(6px + env(safe-area-inset-top))
-                    calc(10px + env(safe-area-inset-right))
-                    calc(6px + env(safe-area-inset-bottom))
-                    calc(10px + env(safe-area-inset-left));
-                gap: 6px;
+                    calc(4px + env(safe-area-inset-top))
+                    calc(8px + env(safe-area-inset-right))
+                    calc(4px + env(safe-area-inset-bottom))
+                    calc(8px + env(safe-area-inset-left));
+                gap: 4px;
             }
             .hud-bar {
-                padding: 4px 10px;
-                font-size: 0.76rem;
-            }
-            .dialogue-box {
-                padding: 10px 14px;
-            }
-            .dialogue-text {
-                font-size: 0.84rem;
-                line-height: 1.3;
-                min-height: 30px;
-                margin-bottom: 6px;
-            }
-            .btn {
-                padding: 6px 16px;
-                min-height: 38px;
-                font-size: 0.82rem;
+                padding: 3px 10px;
+                border-radius: 8px;
+                font-size: 0.72rem;
             }
             .game-panel {
-                padding: 10px 12px;
-                max-height: calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                padding: 8px 10px;
+                border-radius: 12px;
+                max-height: calc(100dvh - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
             }
-            .sprite-img {
-                width: 34px;
-                height: 34px;
+            .panel-header {
+                margin-bottom: 6px;
+                gap: 6px;
+            }
+            .panel-header h3 {
+                font-size: 0.84rem;
+            }
+            .panel-header p {
+                font-size: 0.68rem;
+                line-height: 1.2;
+            }
+            .btn {
+                padding: 4px 10px;
+                min-height: 28px;
+                font-size: 0.7rem;
+                border-radius: 6px;
+            }
+
+            /* Мини-игра 1 */
+            .active-item-banner {
+                padding: 4px 10px;
+                margin-bottom: 6px;
+                gap: 8px;
+            }
+            .active-item-banner .sprite-img {
+                width: 28px;
+                height: 28px;
+            }
+            .waste-chip {
+                font-size: 0.78rem;
+                gap: 8px;
+            }
+            .containers-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+            .container-slot {
+                padding: 4px 3px;
+                min-height: 56px;
+                border-radius: 8px;
+            }
+            .container-slot .sprite-img {
+                width: 24px;
+                height: 24px;
+                margin-bottom: 2px;
+            }
+            .container-slot .c-name {
+                font-size: 0.64rem;
+                line-height: 1.1;
+            }
+            .container-slot .c-count {
+                font-size: 0.58rem;
+                margin-top: 1px;
+            }
+            .lines-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 5px;
+            }
+            .line-card {
+                padding: 4px 6px;
+                min-height: 36px;
+                border-radius: 7px;
+            }
+            .line-card .l-title {
+                font-size: 0.63rem;
+                line-height: 1.15;
+            }
+            .line-card .l-sub {
+                font-size: 0.56rem;
+            }
+
+            /* Мини-игра 2 */
+            .scanner-card {
+                padding: 8px 10px;
+                margin-bottom: 7px;
+                border-radius: 10px;
             }
             .scanner-card .sprite-img {
-                width: 56px;
-                height: 56px;
+                width: 44px;
+                height: 44px;
+                margin-bottom: 3px;
+            }
+            .scanner-name {
+                font-size: 0.92rem;
+            }
+            .scanner-risk {
+                font-size: 0.7rem;
+                margin-top: 2px;
+            }
+            .classes-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .class-btn {
+                padding: 6px 5px;
+                min-height: 48px;
+                border-radius: 9px;
+            }
+            .class-btn strong {
+                font-size: 0.82rem;
+                margin-bottom: 1px;
+            }
+            .class-btn span {
+                font-size: 0.6rem;
+                line-height: 1.1;
+                display: block;
+            }
+
+            /* Мини-игра 3 */
+            .equip-tray {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+            .equip-card {
+                padding: 4px 3px;
+                min-height: 56px;
+                font-size: 0.6rem;
+                line-height: 1.1;
+                border-radius: 8px;
             }
             .equip-card .sprite-img {
-                width: 36px;
-                height: 36px;
-            }
-            .container-slot, .equip-card {
-                min-height: 68px;
-                padding: 6px;
-            }
-            .zone-box {
-                min-height: 60px;
-                padding: 8px 10px;
+                width: 26px;
+                height: 26px;
+                margin-bottom: 2px;
             }
             .zones-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, 1fr);
                 gap: 6px;
+            }
+            .zone-box {
+                padding: 6px 8px;
+                min-height: 52px;
+                border-radius: 9px;
+            }
+            .zone-title {
+                font-size: 0.72rem;
+                margin-bottom: 1px;
+            }
+            .zone-hint {
+                font-size: 0.6rem;
+                margin-bottom: 2px;
+                line-height: 1.15;
+            }
+            .zone-installed {
+                font-size: 0.64rem;
+            }
+
+            /* Финал */
+            #victory-panel h2 {
+                font-size: 0.96rem;
+                margin: 2px 0;
+            }
+            .specialty-banner {
+                margin: 4px 0;
+                padding: 4px 10px;
+                font-size: 0.74rem;
+            }
+            #victory-panel > p {
+                font-size: 0.68rem !important;
+                line-height: 1.25;
+            }
+            .competence-list {
+                gap: 4px;
+                margin: 5px 0 6px;
+            }
+            .competence-list li {
+                padding: 4px 8px;
+                font-size: 0.65rem;
+                line-height: 1.2;
+            }
+            .rotate-hint {
+                font-size: 0.64rem;
+                margin-bottom: 4px;
+            }
+            #victory-panel .btn {
+                min-height: 32px;
+                padding: 4px 12px;
+                font-size: 0.74rem;
+            }
+
+            /* Диалог */
+            .dialogue-box {
+                padding: 8px 14px;
+            }
+            .dialogue-text {
+                font-size: 0.78rem;
+                line-height: 1.3;
+                min-height: 26px;
+                margin-bottom: 6px;
             }
         }
     </style>
@@ -724,7 +865,7 @@
                 </div>
                 <div>
                     <span style="margin-right: 10px;">Осталось: <strong id="sort-left">0</strong></span>
-                    <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="initSortGame()">Сброс</button>
+                    <button type="button" class="btn btn-secondary" onclick="initSortGame()">Сброс</button>
                 </div>
             </div>
 
@@ -784,7 +925,7 @@
                     <h3>Щит периметра (очистка воздуха, воды и почвы)</h3>
                     <p>Выберите оборудование и установите в нужную зону. Для сточных вод важен порядок: песколовка → отстойник → биофильтр.</p>
                 </div>
-                <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="initShieldGame()">Сброс</button>
+                <button type="button" class="btn btn-secondary" onclick="initShieldGame()">Сброс</button>
             </div>
 
             <div class="equip-tray" id="equip-tray"></div>
@@ -804,7 +945,7 @@
                 <li><strong>Классификация опасности:</strong> корректный учёт отходов I–IV классов снижает риски для персонала и среды.</li>
                 <li><strong>Инженерная защита:</strong> сочетание циклона, каскада очистки стоков, контейнерной площадки и озеленения стабилизирует эко-фон.</li>
             </ul>
-            <p style="color:#00ffcc; font-size:0.85rem; text-align:center; margin-bottom:8px;">
+            <p class="rotate-hint">
                 📱 Перед переходом к следующему этапу при необходимости поверните телефон вертикально.
             </p>
             <a href="https://nvhol.github.io/Pro-BGUT/testdrive.html" class="btn" style="width:100%;">ПЕРЕЙТИ НА ШАГ 3</a>
